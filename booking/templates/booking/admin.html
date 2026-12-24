@@ -1,0 +1,41 @@
+{% extends "booking/base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="card admin-head">
+    <div>
+        <h1>Admin Dashboard</h1>
+        <p class="muted">Manage buses, routes and booking activity.</p>
+    </div>
+    <a class="btn success" href="{% url 'add_bus' %}">＋ Add New Bus</a>
+</div>
+
+<div class="grid">
+    {% for n,value,is_revenue in stat_items %}
+    <div class="card">
+        <div class="muted">{{ n }}</div>
+        <div class="stats">
+            {% if is_revenue %}₹{{ value|floatformat:0 }}{% else %}{{ value }}{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h2>Recently Booked Tickets</h2>
+    <table>
+        <tr><th>Booking</th><th>Route</th><th>Date</th><th>Seats</th><th>Amount</th></tr>
+        {% for b in bookings %}
+        <tr>
+            <td>{{ b.booking_code }}</td>
+            <td>{{ b.schedule.source }} → {{ b.schedule.destination }}</td>
+            <td>{{ b.schedule.travel_date }}</td>
+            <td>{{ b.seats }}</td>
+            <td>₹{{ b.amount|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No bookings yet.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

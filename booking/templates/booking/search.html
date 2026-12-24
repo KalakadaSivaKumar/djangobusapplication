@@ -1,0 +1,87 @@
+{% extends "booking/base.html" %}
+{% block title %}Search Buses{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Search Buses</h1>
+
+    <form method="get" class="grid">
+        <div>
+            <label>From</label>
+            <select name="source" required>
+                <option value="">Select departure city</option>
+                {% for city in cities %}
+                <option value="{{ city }}" {% if source|lower == city|lower %}selected{% endif %}>
+                    {{ city }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>To</label>
+            <select name="destination" required>
+                <option value="">Select destination city</option>
+                {% for city in cities %}
+                <option value="{{ city }}" {% if destination|lower == city|lower %}selected{% endif %}>
+                    {{ city }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Travel Date</label>
+            <input type="date" name="travel_date" value="{{ travel_date }}" required>
+        </div>
+
+        <div>
+            <br>
+            <button type="submit">🔍 Search</button>
+        </div>
+    </form>
+</div>
+
+{% if source and destination %}
+<div class="card">
+    <h2>{{ source }} → {{ destination }}</h2>
+    {% if travel_date %}
+    <p>Travel date: {{ travel_date }}</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% for s in schedules %}
+<div class="card grid">
+    <div>
+        <h2>{{ s.bus.name }}</h2>
+        <p>{{ s.bus.bus_number }} · {{ s.bus.bus_type }}</p>
+        <p>⭐ {{ s.bus.rating }} · {{ s.bus.operator }}</p>
+    </div>
+
+    <div>
+        <b>{{ s.source }} → {{ s.destination }}</b>
+        <p>{{ s.travel_date }}</p>
+        <p>Departure: {{ s.departure }} · Arrival: {{ s.arrival }}</p>
+    </div>
+
+    <div>
+        <div class="price">₹{{ s.price|floatformat:0 }}</div>
+        <p>per seat</p>
+        <a class="btn success" href="{% url 'book' schedule_id=s.id %}">
+            Select Seats
+        </a>
+    </div>
+</div>
+{% empty %}
+<div class="card">
+    {% if source or destination or travel_date %}
+    <h3>No buses found</h3>
+    <p>Try another route or one of the available dates.</p>
+    {% else %}
+    <h3>Select your route and date</h3>
+    <p>Choose From, To and Travel Date to search available buses.</p>
+    {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

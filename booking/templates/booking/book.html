@@ -1,0 +1,107 @@
+{% extends "booking/base.html" %}
+{% block title %}Select Seats{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ schedule.bus.name }}</h1>
+    <p>
+        <b>{{ schedule.source }} → {{ schedule.destination }}</b><br>
+        {{ schedule.travel_date }} · {{ schedule.departure }} - {{ schedule.arrival }}
+        · ₹{{ schedule.price|floatformat:0 }} per seat
+    </p>
+
+    <form method="post" id="bookingForm">{% csrf_token %}
+        <h3>Select Seats</h3>
+        <div class="seats">
+            {% for seat in seats %}
+            <label class="seat {% if seat in occupied %}occupied{% endif %}">
+                <input
+                    type="checkbox"
+                    name="seats"
+                    value="{{ seat }}"
+                    {% if seat in occupied %}disabled{% endif %}
+                >
+                {{ seat }}
+            </label>
+            {% endfor %}
+        </div>
+
+        <p>
+            <b>Selected:</b> <span id="selectedCount">0</span>
+            &nbsp; | &nbsp;
+            <b>Total:</b> ₹<span id="totalAmount">0</span>
+        </p>
+
+        <h3>Passenger Details</h3>
+        <div id="passengerContainer">
+            <p class="muted">Select one or more seats above. A passenger form will appear for every seat.</p>
+        </div>
+
+        <button class="btn success" type="submit">Confirm Booking</button>
+    </form>
+</div>
+
+<script>
+const price = {{ schedule.price|floatformat:2 }};
+const form = document.getElementById("bookingForm");
+const container = document.getElementById("passengerContainer");
+const selectedCount = document.getElementById("selectedCount");
+const totalAmount = document.getElementById("totalAmount");
+
+function renderPassengerForms() {
+    const selected = [...document.querySelectorAll('input[name="seats"]:checked')];
+
+    selectedCount.textContent = selected.length;
+    totalAmount.textContent = (selected.length * price).toFixed(0);
+
+    if (!selected.length) {
+        container.innerHTML =
+            '<p class="muted">Select one or more seats above. A passenger form will appear for every seat.</p>';
+        return;
+    }
+
+    container.innerHTML = selected.map((checkbox, index) => `
+        <div class="passenger-box">
+            <h4>Passenger ${index + 1} — Seat ${checkbox.value}</h4>
+            <div class="grid">
+                <div>
+                    <label>Name *</label>
+                    <input name="passenger_name" required placeholder="Passenger name">
+                </div>
+                <div>
+                    <label>Age *</label>
+                    <input name="passenger_age" type="number" min="1" max="120" required placeholder="Age">
+                </div>
+                <div>
+                    <label>Gender *</label>
+                    <select name="passenger_gender" required>
+                        <option value="">Select</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Phone *</label>
+                    <input name="passenger_phone" required pattern="[0-9+ -]{10,15}" placeholder="Phone number">
+                </div>
+            </div>
+        </div>
+    `).join("");
+}
+
+document.querySelectorAll('input[name="seats"]').forEach(box => {
+    box.addEventListener("change", renderPassengerForms);
+});
+
+form.addEventListener("submit", event => {
+    const selected = document.querySelectorAll('input[name="seats"]:checked');
+    if (!selected.length) {
+        event.preventDefault();
+        alert("Please select at least one seat.");
+    }
+});
+
+renderPassengerForms();
+</script>
+{% endblock %}
